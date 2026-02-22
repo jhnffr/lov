@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Meu Amor 💜</title>
+
+<style>
+
+/* RESET */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#f3e8ff,#e9d5ff,#d8b4fe);
+  overflow:hidden;
+  font-family:'Segoe UI',Tahoma,sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* PARTÍCULAS */
+.particle{
+  position:absolute;
+  border-radius:50%;
+  animation:float linear infinite;
+  opacity:0;
+}
+
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:.8}
+  90%{opacity:.8}
+  100%{transform:translateY(-100vh) scale(1);opacity:0}
+}
+
+/* CORAÇÃO */
+.heart-container{
+  text-align:center;
+  position:relative;
+}
+
+#main-heart{
+  width:200px;
+  height:200px;
+  cursor:pointer;
+  animation:heartbeat 1.5s infinite;
+}
+
+#main-heart::before{
+  content:'💜';
+  font-size:180px;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 30px rgba(168,85,247,.7));
+}
+
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+}
+
+.heart-label{
+  margin-top:15px;
+  color:#7b2cbf;
+  font-weight:bold;
+}
+
+/* MENSAGENS */
+.floating-message{
+  position:absolute;
+  color:#7b2cbf;
+  font-weight:bold;
+  font-size:14px;
+  animation:floatMsg 8s linear;
+  pointer-events:none;
+}
+
+@keyframes floatMsg{
+  from{transform:translateY(100vh);opacity:0}
+  10%{opacity:1}
+  to{transform:translateY(-100vh);opacity:0}
+}
+
+/* TELINHA SENHA */
+#password-screen{
+  display:none;
+  background:rgba(255,255,255,.95);
+  padding:40px;
+  border-radius:25px;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(168,85,247,.4);
+}
+
+#password-screen h2{
+  color:#7b2cbf;
+  margin-bottom:10px;
+}
+
+#password-screen input{
+  padding:12px 20px;
+  border-radius:25px;
+  border:2px solid #d8b4fe;
+  outline:none;
+  text-align:center;
+  font-size:16px;
+  width:220px;
+}
+
+#password-screen button{
+  margin-top:15px;
+  padding:12px 30px;
+  border:none;
+  border-radius:25px;
+  background:linear-gradient(135deg,#a855f7,#7b2cbf);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* MENSAGEM FINAL */
+#secret{
+  display:none;
+  margin-top:20px;
+  color:#7b2cbf;
+  font-size:17px;
+  white-space:pre-line;
+}
+
+/* CORAÇÕES */
+.small-heart{
+  position:absolute;
+  font-size:20px;
+  animation:heartFloat 6s linear;
+}
+
+@keyframes heartFloat{
+  from{transform:translateY(100vh);opacity:0}
+  10%{opacity:1}
+  to{transform:translateY(-10vh);opacity:0}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="particles"></div>
+<div id="messages"></div>
+
+<!-- CORAÇÃO -->
+<div class="heart-container">
+  <div id="main-heart"></div>
+  <div class="heart-label">💜 Clique no coração 💜</div>
+</div>
+
+<!-- SENHA -->
+<div id="password-screen">
+
+  <h2>💜 Mensagem Secreta 💜</h2>
+  <p>Digite nossa data especial:</p>
+
+  <input type="password" id="password" placeholder="Ex: 21062024"><br>
+
+  <button onclick="checkPassword()">Abrir 💜</button>
+
+  <div id="secret"></div>
+
+</div>
+
+<script>
+
+/* CONFIG */
+const correctPassword = "28092025";
+
+const secretMessage = `
+Meu amor 💜
+
+Desde que você entrou na minha vida,
+tudo ficou mais bonito, mais leve e mais feliz.
+
+Você é meu melhor amigo,
+meu porto seguro,
+meu sorriso nos dias difíceis
+e meu motivo de acreditar no amor.
+
+Obrigada por cuidar de mim,
+por me apoiar,
+por permanecer na minha vida.
+
+Eu te amo mais do que palavras conseguem explicar.
+E vou continuar te escolhendo todos os dias.
+
+Pra sempre sua 💜
+`;
+
+/* FRASES */
+const messages = [
+  "Eu te amo mais que tudo 💜",
+  "Você é meu melhor presente 💜",
+  "Minha vida é melhor com você 💜",
+  "Meu porto seguro 💜",
+  "Meu amor pra sempre 💜",
+  "Sou grata por você 💜",
+  "Meu menino lindo 💜",
+  "Te escolho todos os dias 💜"
+];
+
+/* VARIÁVEIS */
+let phase = 0;
+let messageInterval = null;
+
+/* ELEMENTOS */
+const mainHeart = document.getElementById("main-heart");
+const messagesContainer = document.getElementById("messages");
+const passwordScreen = document.getElementById("password-screen");
+const secret = document.getElementById("secret");
+
+/* PARTÍCULAS */
+function createParticle(){
+  const p = document.createElement("div");
+  p.className = "particle";
+
+  const size = Math.random()*6+4;
+
+  p.style.width = size+"px";
+  p.style.height = size+"px";
+  p.style.background = "#c084fc";
+  p.style.left = Math.random()*100+"vw";
+  p.style.animationDuration = Math.random()*10+10+"s";
+
+  document.body.appendChild(p);
+
+  setTimeout(()=>p.remove(),20000);
+}
+
+setInterval(createParticle,600);
+
+/* FRASES */
+function createMessage(){
+  const msg = document.createElement("div");
+  msg.className="floating-message";
+
+  msg.innerText = messages[Math.floor(Math.random()*messages.length)];
+  msg.style.left = Math.random()*80+10+"vw";
+
+  messagesContainer.appendChild(msg);
+
+  setTimeout(()=>msg.remove(),8000);
+}
+
+/* CORAÇÕES */
+function createHeart(){
+  const h = document.createElement("div");
+  h.className="small-heart";
+  h.innerText="💜";
+
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=Math.random()*20+15+"px";
+
+  document.body.appendChild(h);
+
+  setTimeout(()=>h.remove(),6000);
+}
+
+/* CLIQUES */
+mainHeart.addEventListener("click",()=>{
+
+  phase++;
+
+  if(phase===1){
+
+    messageInterval = setInterval(createMessage,500);
+
+  }else if(phase===2){
+
+    clearInterval(messageInterval);
+
+    document.querySelector(".heart-container").style.display="none";
+    passwordScreen.style.display="block";
+
+    for(let i=0;i<30;i++){
+      setTimeout(createHeart,i*80);
+    }
+  }
+
+});
+
+/* SENHA */
+function checkPassword(){
+
+  const input = document.getElementById("password").value;
+
+  if(input===correctPassword){
+
+    secret.style.display="block";
+    secret.innerText = secretMessage;
+
+    for(let i=0;i<50;i++){
+      setTimeout(createHeart,i*60);
+    }
+
+  }else{
+
+    secret.style.display="block";
+    secret.style.color="#ef4444";
+    secret.innerText="Senha errada 😢 Tenta de novo, amor 💜";
+
+  }
+
+}
+
+</script>
+</body>
+</html>
